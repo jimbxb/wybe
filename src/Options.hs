@@ -60,6 +60,8 @@ data Options = Options
     , optNoVerifyLLVM  :: Bool     -- ^Don't run LLVM verification
     , optErrors        :: Set String 
                                    -- ^Erroneous flag error messages
+    , optFlags         :: Map String String
+                                   -- ^Extra compiler flags and their values
     , optNoEnv         :: Bool     -- ^Don't read WYBEARGS
     , optStackAllocLimit :: Integer -- ^Max bytes for a single stack allocation
     } deriving Show
@@ -85,6 +87,7 @@ defaultOptions = Options
   , optNoFont        = False
   , optNoVerifyLLVM  = False
   , optErrors        = Set.empty
+  , optFlags         = Map.empty
   , optNoEnv         = False
   , optStackAllocLimit = 4096
   }
@@ -279,6 +282,10 @@ options =
     , Option []    ["no-verify-llvm"]
         (NoArg (\opts -> opts { optNoVerifyLLVM = True }))
         "disable verification of generated LLVM code"
+    , Option ['D'] ["define"]
+        (ReqArg (\ str opts -> let (flag, val) = break (== '=') str
+                               in opts { optFlags = Map.insert flag (List.drop 1 val) $ optFlags opts }) "FLAG=VALUE")
+        "define a compiler flag and its value"
     , Option []    ["no-env"]
         (NoArg (\opts -> opts { optNoEnv = True }))
         $ "disable reading compiler switches from '" ++ envArgs ++ "'"
